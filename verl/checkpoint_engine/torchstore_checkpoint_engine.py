@@ -362,7 +362,10 @@ class TorchStoreCheckpointEngine(CheckpointEngine):
             worker may resolve for any volume (e.g. ``["SharedMemory", "NIXL"]``);
             anything else fails ``init_process_group``.
         pin_destination: Keep the destination buffer registered with NIXL between
-            updates instead of registering it for every read.
+            updates (default) instead of registering it for every read, as
+            TorchStore does for CUDA destinations because it cannot know they
+            outlive the read. This engine's buffer is allocated once and never
+            freed, so one registration for the whole run is safe.
         store_env: Environment variables to set in this process before TorchStore
             starts (``None`` or an empty value unsets one). The storage volumes
             this process spawns inherit them, and so does any transport that
@@ -391,7 +394,7 @@ class TorchStoreCheckpointEngine(CheckpointEngine):
         transfer_dtype: str | None = "bfloat16",
         control_transport: str = "tcp",
         require_transports: Sequence[str] | None = None,
-        pin_destination: bool = False,
+        pin_destination: bool = True,
         store_env: dict[str, str | None] | None = None,
         timeout_s: float = 600.0,
     ) -> None:
